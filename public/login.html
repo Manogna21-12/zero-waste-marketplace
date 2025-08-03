@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Zero Waste | Login</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #56ab2f, #a8e063);
+      color: #333;
+      transition: all 0.3s ease;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: #2e7d32;
+      color: white;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: bold;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover {
+      color: #c8e6c9;
+    }
+
+    .logo a {
+      color: white;
+      font-size: 1.7em;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: 100px auto;
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      text-align: center;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .container h1 {
+      margin-bottom: 10px;
+      color: #2e7d32;
+    }
+
+    .container p {
+      color: gray;
+      font-size: 0.95em;
+      margin-bottom: 25px;
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      transition: border 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #66bb6a;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background-color: #43a047;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #388e3c;
+    }
+
+    #sellLink {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo"><a href="index.html">ZeroWaste</a></div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a> 
+      <a href="contact.html">Contact</a>
+      <a href="cart.html">Cart</a>
+      <a href="sell.html" id="sellLink">Sell</a>
+      <a href="#" id="logoutLink" style="display: none;">Logout</a>
+
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>Welcome Back</h1>
+    <p>Login to continue shopping sustainably 🌱</p>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Enter Email" required><br>
+      <input type="password" id="password" placeholder="Enter Password" required><br>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+
+  <script>
+    // Show 'Sell' option if user is already logged in
+    if (localStorage.getItem('userEmail')) {
+      document.getElementById('sellLink').style.display = 'inline-block';
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        const res = await fetch("/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          localStorage.setItem("userEmail", email);
+          alert("Login successful!");
+          window.location.href = "index.html";
+        } else {
+          alert("Login failed: " + data.message);
+        }
+      } catch (err) {
+        console.error("Login error:", err);
+        alert("Something went wrong.");
+      }
+    });
+  </script>
+  <script>
+  const userEmail = localStorage.getItem('userEmail');
+  if (userEmail) {
+    document.getElementById('sellLink').style.display = 'inline-block';
+    const logoutLink = document.getElementById('logoutLink');
+    if (logoutLink) logoutLink.style.display = 'inline-block';
+
+    const loginLink = document.querySelector('a[href="login.html"]');
+    const registerLink = document.querySelector('a[href="register.html"]');
+    if (loginLink) loginLink.style.display = 'none';
+    if (registerLink) registerLink.style.display = 'none';
+
+    if (logoutLink) {
+      logoutLink.addEventListener('click', function () {
+        localStorage.removeItem('userEmail');
+        alert("You have been logged out.");
+        window.location.href = "index.html";
+      });
+    }
+  }
+</script>
+
+
+</body>
+</html>

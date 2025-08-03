@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Zero Waste | Cart</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #a8e063, #56ab2f);
+      color: #333;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: #2e7d32;
+      color: white;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .logo a {
+      color: white;
+      font-size: 1.5em;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .cart-container {
+      max-width: 600px;
+      margin: 80px auto;
+      background: white;
+      padding: 30px 40px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      color: #2e7d32;
+      margin-bottom: 20px;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    li {
+      padding: 12px 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #ccc;
+      font-size: 1em;
+    }
+
+    .total {
+      font-weight: bold;
+      font-size: 1.1em;
+      margin-top: 20px;
+      text-align: right;
+      color: #2e7d32;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #999;
+      font-style: italic;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo"><a href="index.html">ZeroWaste</a></div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a> 
+      <a href="contact.html">Contact</a>
+      <a href="cart.html">Cart</a>
+      <a href="#" id="logoutLink" style="display: none;">Logout</a>
+
+    </div>
+  </nav>
+
+  <div class="cart-container">
+    <h2>Your Cart</h2>
+    <ul id="cartItems"></ul>
+    <div class="total" id="totalAmount">Total: ₹0</div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const email = localStorage.getItem('userEmail');
+      if (!email) {
+        alert("Please login to view your cart.");
+        window.location.href = "login.html";
+        return;
+      }
+
+      fetch(`/api/cart?email=${email}`)
+        .then(res => res.json())
+        .then(data => {
+          const cartList = document.getElementById("cartItems");
+          const totalDiv = document.getElementById("totalAmount");
+          let total = 0;
+
+          if (data.success && data.items.length > 0) {
+            data.items.forEach(item => {
+              const li = document.createElement("li");
+              li.textContent = `${item.name} - ₹${item.price}`;
+              cartList.appendChild(li);
+              total += item.price;
+            });
+          } else {
+            cartList.innerHTML = "<li class='empty-message'>Your cart is empty.</li>";
+          }
+
+          totalDiv.textContent = `Total: ₹${total}`;
+        })
+        .catch(err => {
+          console.error("Error loading cart:", err);
+        });
+    });
+  </script>
+  <script>
+  const userEmail = localStorage.getItem('userEmail');
+  if (userEmail) {
+    document.getElementById('sellLink').style.display = 'inline-block';
+    const logoutLink = document.getElementById('logoutLink');
+    if (logoutLink) logoutLink.style.display = 'inline-block';
+
+    const loginLink = document.querySelector('a[href="login.html"]');
+    const registerLink = document.querySelector('a[href="register.html"]');
+    if (loginLink) loginLink.style.display = 'none';
+    if (registerLink) registerLink.style.display = 'none';
+
+    if (logoutLink) {
+      logoutLink.addEventListener('click', function () {
+        localStorage.removeItem('userEmail');
+        alert("You have been logged out.");
+        window.location.href = "index.html";
+      });
+    }
+  }
+</script>
+
+
+</body>
+</html>

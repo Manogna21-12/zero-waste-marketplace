@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Zero Waste | Home</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #a8e063, #56ab2f);
+      color: #333;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: #2e7d32;
+      color: white;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .logo a {
+      color: white;
+      font-size: 1.5em;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .main {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .main h1 {
+      font-size: 2.5em;
+      color: #2e7d32;
+    }
+
+    .products {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      margin-top: 40px;
+    }
+
+    .product {
+      background: white;
+      padding: 20px;
+      width: 200px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .product button {
+      margin-top: 10px;
+      background: #43a047;
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .product button:hover {
+      background-color: #388e3c;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo"><a href="index.html">ZeroWaste</a></div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a> 
+      <a href="contact.html">Contact</a>
+      <a href="cart.html">Cart</a>
+      <a href="sell.html">Sell</a>
+      <a href="#" id="logoutLink" style="display: none;">Logout</a>
+
+    </div>
+  </nav>
+
+  <div class="main">
+    <h1>Welcome to Zero Waste Marketplace</h1>
+    <p>Shop sustainable, save the planet 🌍</p>
+
+    <div class="products" id="products">
+      <!-- Hardcoded Demo Items -->
+      <div class="product">
+        <h3>Used Books Set</h3>
+        <p>₹250</p>
+        <p style="font-size: small;">Assorted novels and academic books</p>
+        <button onclick="addToCart('Used Books Set', 250)">Add to Cart</button>
+      </div>
+      <div class="product">
+        <h3>Second-Hand Laptop</h3>
+        <p>₹8500</p>
+        <p style="font-size: small;">i5, 8GB RAM, 256GB SSD</p>
+        <button onclick="addToCart('Second-Hand Laptop', 8500)">Add to Cart</button>
+      </div>
+      <div class="product">
+        <h3>Old Wooden Chair</h3>
+        <p>₹400</p>
+        <p style="font-size: small;">Solid teak, handcrafted</p>
+        <button onclick="addToCart('Old Wooden Chair', 400)">Add to Cart</button>
+      </div>
+      <div class="product">
+        <h3>Smartphone (Used)</h3>
+        <p>₹3000</p>
+        <p style="font-size: small;">4GB RAM, 64GB Storage</p>
+        <button onclick="addToCart('Smartphone (Used)', 3000)">Add to Cart</button>
+      </div>
+      <div class="product">
+        <h3>Old DSLR Camera</h3>
+        <p>₹12000</p>
+        <p style="font-size: small;">Canon EOS 1300D with lens</p>
+        <button onclick="addToCart('Old DSLR Camera', 12000)">Add to Cart</button>
+      </div>
+      <div class="product">
+        <h3>Reused Kitchen Set</h3>
+        <p>₹900</p>
+        <p style="font-size: small;">Plates, bowls, and spoons</p>
+        <button onclick="addToCart('Reused Kitchen Set', 900)">Add to Cart</button>
+      </div>
+      <div class="product">
+        <h3>Old Guitar</h3>
+        <p>₹1500</p>
+        <p style="font-size: small;">Acoustic, playable condition</p>
+        <button onclick="addToCart('Old Guitar', 1500)">Add to Cart</button>
+      </div>
+      <div class="product">
+        <h3>Unused Study Table</h3>
+        <p>₹2500</p>
+        <p style="font-size: small;">Wooden table with drawers</p>
+        <button onclick="addToCart('Unused Study Table', 2500)">Add to Cart</button>
+      </div>
+      <div class="product">
+        <h3>Recycled Art Decor</h3>
+        <p>₹600</p>
+        <p style="font-size: small;">Made from scrap metal</p>
+        <button onclick="addToCart('Recycled Art Decor', 600)">Add to Cart</button>
+      </div>
+      <div class="product">
+        <h3>Second-hand TV</h3>
+        <p>₹4500</p>
+        <p style="font-size: small;">32-inch LED, functional</p>
+        <button onclick="addToCart('Second-hand TV', 4500)">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function addToCart(name, price) {
+      const email = localStorage.getItem('userEmail');
+      if (!email) {
+        alert("Please login first!");
+        return;
+      }
+
+      fetch("/api/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, items: [{ name, price }] })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert("Item added to cart!");
+        } else {
+          alert("Error: " + data.message);
+        }
+      });
+    }
+
+    // If you want to load from MongoDB, uncomment below
+    // window.onload = loadProducts;
+  </script>
+  <script>
+  const userEmail = localStorage.getItem('userEmail');
+  if (userEmail) {
+    document.getElementById('sellLink').style.display = 'inline-block';
+    const logoutLink = document.getElementById('logoutLink');
+    if (logoutLink) logoutLink.style.display = 'inline-block';
+
+    const loginLink = document.querySelector('a[href="login.html"]');
+    const registerLink = document.querySelector('a[href="register.html"]');
+    if (loginLink) loginLink.style.display = 'none';
+    if (registerLink) registerLink.style.display = 'none';
+
+    if (logoutLink) {
+      logoutLink.addEventListener('click', function () {
+        localStorage.removeItem('userEmail');
+        alert("You have been logged out.");
+        window.location.href = "index.html";
+      });
+    }
+  }
+</script>
+
+
+</body>
+</html>
